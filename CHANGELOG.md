@@ -5,6 +5,10 @@ All notable changes to mytop-plugins. Versions follow [Semantic Versioning](http
 
 ## [Unreleased]
 
+### Added
+- `manifest` module: `PluginKind` and `PluginCapability`, the closed sets a plugin manifest names, moved unchanged
+  from droidtop's `:plugin-host` (package `dev.droidtop.pluginhost` kept).
+
 ## [0.3.3]
 
 ### Added
