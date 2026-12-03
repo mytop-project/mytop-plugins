@@ -1,0 +1,35 @@
+public final class dev/droidtop/pluginhost/PluginCapability : java/lang/Enum {
+	public static final field ACQUIRE_CONTENT Ldev/droidtop/pluginhost/PluginCapability;
+	public static final field APP_STATUS Ldev/droidtop/pluginhost/PluginCapability;
+	public static final field Companion Ldev/droidtop/pluginhost/PluginCapability$Companion;
+	public static final field LIBRARY_ACTION Ldev/droidtop/pluginhost/PluginCapability;
+	public static final field METADATA_SOURCE Ldev/droidtop/pluginhost/PluginCapability;
+	public static final field SETTINGS_ROWS Ldev/droidtop/pluginhost/PluginCapability;
+	public static final field STATUS_TILE Ldev/droidtop/pluginhost/PluginCapability;
+	public final fun getDisplay ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getId ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Ldev/droidtop/pluginhost/PluginCapability;
+	public static fun values ()[Ldev/droidtop/pluginhost/PluginCapability;
+}
+
+public final class dev/droidtop/pluginhost/PluginCapability$Companion {
+	public final fun fromId (Ljava/lang/String;)Ldev/droidtop/pluginhost/PluginCapability;
+}
+
+public final class dev/droidtop/pluginhost/PluginKind : java/lang/Enum {
+	public static final field APP_INTERFACE Ldev/droidtop/pluginhost/PluginKind;
+	public static final field Companion Ldev/droidtop/pluginhost/PluginKind$Companion;
+	public static final field FLUTTER_EMBED Ldev/droidtop/pluginhost/PluginKind;
+	public static final field NATIVE_BUNDLE Ldev/droidtop/pluginhost/PluginKind;
+	public static final field PYTHON Ldev/droidtop/pluginhost/PluginKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getId ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Ldev/droidtop/pluginhost/PluginKind;
+	public static fun values ()[Ldev/droidtop/pluginhost/PluginKind;
+}
+
+public final class dev/droidtop/pluginhost/PluginKind$Companion {
+	public final fun fromId (Ljava/lang/String;)Ldev/droidtop/pluginhost/PluginKind;
+}
+
