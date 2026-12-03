@@ -58,3 +58,14 @@ accepts an offer owns the resulting download job and validates its pipe through
 EOF, reliable error, declared length and durable write before advancing it.
 The provider retains the owning response/session until accepted offers finish,
 are cancelled, or expire.
+
+### Queued response offers
+
+Providers advertising `web.download.reserve.v1` allow the host to call
+`reserveDownload(token, offerId)` on the selected body transport. Only
+accepted, unclaimed offers from that request can be reserved. The result
+is the remaining lease in milliseconds or zero if unavailable. A reserve
+grants up to ten minutes, bounded by one hour from the original offer.
+Cancellation and disconnect still revoke the offer. The host must not
+call the appended method on a provider that omitted the capability.
+The response and its one-use claim remain on the Browser side.

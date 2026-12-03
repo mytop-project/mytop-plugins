@@ -7,4 +7,6 @@ interface IWebDownloadProvider {
     ParcelFileDescriptor download(String token, String offerId);
     oneway void cancelDownload(String token, String offerId);
     oneway void offerResult(String token, String offerId, boolean accepted);
+    // Optional web.download.reserve.v1, appended to preserve legacy transaction IDs.
+    long reserveDownload(String token, String offerId);
 }
