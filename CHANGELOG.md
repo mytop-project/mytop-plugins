@@ -5,6 +5,12 @@ All notable changes to mytop-plugins. Versions follow [Semantic Versioning](http
 
 ## [Unreleased]
 
+## [0.4.0]
+
+### Changed (breaking)
+- Use mytop-sync v0.3.0, which adds the whole-desktop watch request and keeps the address a device was met at when it
+  pairs. Its core types are a new minor version, so a program must move mytop-sync and this library together.
+
 ## [0.3.6]
 
 ### Changed
