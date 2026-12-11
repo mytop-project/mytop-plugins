@@ -74,7 +74,20 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          fetch-depth: 0
           persist-credentials: false
+      # The spec comparison tool, from the droidtop-platforms commit OniiDroid's library-specs job uses too.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: mytop-project/droidtop-platforms
+          ref: 63d91a043d7a20bb67685759471b8bd9b3b82000
+          path: .platforms
+          sparse-checkout: tools
+          persist-credentials: false
+      - name: Binder interfaces only grow at the end
+        env:
+          LIBRARY_SPECS: .platforms/tools/library_specs.py
+        run: scripts/check-aidl-compat.sh
       - name: Compile every AIDL file
         run: |
           set -eu
