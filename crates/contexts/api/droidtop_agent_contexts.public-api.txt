@@ -1,0 +1,23 @@
+pub mod droidtop_agent_contexts
+pub use droidtop_agent_contexts::valid_id
+pub struct droidtop_agent_contexts::Adapter
+pub droidtop_agent_contexts::Adapter::id: alloc::string::String
+pub droidtop_agent_contexts::Adapter::program: std::path::PathBuf
+impl droidtop_agent_contexts::Adapter
+pub fn droidtop_agent_contexts::Adapter::protocol(&self) -> core::result::Result<u64, alloc::string::String>
+pub fn droidtop_agent_contexts::Adapter::pull(&self) -> core::result::Result<droidtop_agent_core::context::Records, alloc::string::String>
+pub fn droidtop_agent_contexts::Adapter::push(&self, alloc::vec::Vec<droidtop_agent_core::context::RecordChange>) -> core::result::Result<core::option::Option<alloc::string::String>, alloc::string::String>
+pub fn droidtop_agent_contexts::Adapter::received(&self, u64, &droidtop_agent_core::context::Records) -> core::result::Result<core::option::Option<alloc::string::String>, alloc::string::String>
+pub fn droidtop_agent_contexts::Adapter::snapshot(&self) -> core::result::Result<core::option::Option<droidtop_agent_core::context::Records>, alloc::string::String>
+pub const droidtop_agent_contexts::PROTOCOL: u64
+pub fn droidtop_agent_contexts::adapter(&droidtop_agent_store::Store, &str) -> core::option::Option<droidtop_agent_contexts::Adapter>
+pub fn droidtop_agent_contexts::adapter_offers(&droidtop_agent_store::Store) -> alloc::collections::btree::map::BTreeMap<alloc::string::String, droidtop_agent_core::context::AdapterOffer>
+pub fn droidtop_agent_contexts::approve(&droidtop_agent_store::Store, &str) -> core::result::Result<alloc::string::String, alloc::string::String>
+pub fn droidtop_agent_contexts::consider_offer(&droidtop_agent_store::Store, &str, &droidtop_agent_core::context::AdapterOffer) -> core::result::Result<(), alloc::string::String>
+pub fn droidtop_agent_contexts::decline(&droidtop_agent_store::Store, &str) -> core::result::Result<(), alloc::string::String>
+pub fn droidtop_agent_contexts::deliver_pending(&droidtop_agent_store::Store) -> usize
+pub fn droidtop_agent_contexts::describe(&std::path::Path) -> core::result::Result<(alloc::string::String, alloc::string::String), alloc::string::String>
+pub fn droidtop_agent_contexts::install(&droidtop_agent_store::Store, &str, &droidtop_agent_core::context::AdapterOffer) -> core::result::Result<std::path::PathBuf, alloc::string::String>
+pub fn droidtop_agent_contexts::publish(&droidtop_agent_store::Store, &str, &[u8]) -> core::result::Result<u64, alloc::string::String>
+pub fn droidtop_agent_contexts::refresh(&droidtop_agent_store::Store, &str) -> core::result::Result<core::option::Option<u64>, alloc::string::String>
+pub fn droidtop_agent_contexts::tell_received(&droidtop_agent_store::Store, &str, u64) -> core::result::Result<core::option::Option<alloc::string::String>, alloc::string::String>
