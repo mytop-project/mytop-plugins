@@ -6,8 +6,9 @@ name: CI
 #
 # Programs that use mytop-plugins:
 # - droidtop-agent: its workspace, built and tested on Linux.
-# - droidtop: through droidtop-agent's crates/android (libdroidtop_agent.so), built here for both
-#   Android ABIs the way droidtop-agent's CI builds it.
+# OniiDroid is not built here (Mech, Dec 11: the plugins library and OniiDroid stay separate). Its native code reaches
+# this library only through droidtop-agent, which is tested above; OniiDroid finds a break when it moves its pin to a new
+# tag, and the semver job guards the API between releases. This narrows tracker#867 D2 for this library.
 # Pythia joins when its native module moves onto the libraries (#867 step 1).
 on:
   push:
@@ -175,91 +176,12 @@ jobs:
       - name: Build and test droidtop-agent against this commit
         run: SYNC_DIR="$GITHUB_WORKSPACE/sync" lib/scripts/with-this-library.sh agent test --workspace --no-fail-fast
 
-  # droidtop's native library (droidtop native/, libdroidtop_agent.so), built and tested with mytop-plugins taken from this
-  # commit, on the runner and for both Android ABIs as droidtop's build-scripts/build-agent-lib.sh does.
-  droidtop:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          path: lib
-          persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          repository: mytop-project/mytop-sync
-          ref: v0.2.4
-          path: sync
-          persist-credentials: false
-      - name: The droidtop branch this change goes with
-        id: pair
-        shell: bash
-        env:
-          BRANCH: ${{ github.head_ref || github.ref_name }}
-        run: |
-          ref=main
-          # A change that droidtop must follow is one change in two repositories: a ci/ branch of the same name there
-          # is built with this one, or the branch .github/users-build-ref names while the users' half has not landed
-          # (the same branch name in droidtop-agent and droidtop: mytop-project/tracker#798's ci/link-change).
-          named="$(cat lib/.github/users-build-ref 2>/dev/null | tr -d '[:space:]' || true)"
-          if [[ "$BRANCH" == ci/* ]] && git ls-remote --exit-code --heads https://github.com/mytop-project/droidtop "refs/heads/$BRANCH" >/dev/null; then
-            ref="$BRANCH"
-          elif [[ "$named" == ci/* ]] && git ls-remote --exit-code --heads https://github.com/mytop-project/droidtop "refs/heads/$named" >/dev/null; then
-            ref="$named"
-          fi
-          echo "droidtop: $ref"
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          repository: mytop-project/droidtop
-          ref: ${{ steps.pair.outputs.ref }}
-          path: droidtop
-          sparse-checkout: native
-          persist-credentials: false
-      # When the pairing named a ci/ branch, droidtop-agent's half of the change is built in too (its service runs
-      # native/'s mesh test).
-      - name: droidtop-agent's half, if the pairing names one
-        if: startsWith(steps.pair.outputs.ref, 'ci/')
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          repository: mytop-project/droidtop-agent
-          ref: ${{ steps.pair.outputs.ref }}
-          path: agent
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-        with:
-          targets: aarch64-linux-android, x86_64-linux-android
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
-        with:
-          workspaces: droidtop/native
-      - name: Test droidtop's native library against this commit
-        env:
-          AGENT_DIR: ${{ startsWith(steps.pair.outputs.ref, 'ci/') && 'agent' || '' }}
-        run: SYNC_DIR="$GITHUB_WORKSPACE/sync" lib/scripts/with-this-library.sh droidtop/native test --locked
-      - name: Build it for arm64-v8a and x86_64
-        shell: bash
-        env:
-          AGENT_DIR: ${{ startsWith(steps.pair.outputs.ref, 'ci/') && 'agent' || '' }}
-        run: |
-          set -eu
-          ndk="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
-          bin="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$bin/aarch64-linux-android26-clang"
-          export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$bin/x86_64-linux-android26-clang"
-          export CC_aarch64_linux_android="$bin/aarch64-linux-android26-clang"
-          export CC_x86_64_linux_android="$bin/x86_64-linux-android26-clang"
-          export AR_aarch64_linux_android="$bin/llvm-ar"
-          export AR_x86_64_linux_android="$bin/llvm-ar"
-          for target in aarch64-linux-android x86_64-linux-android; do
-            SYNC_DIR="$GITHUB_WORKSPACE/sync" lib/scripts/with-this-library.sh droidtop/native build --release --target "$target"
-          done
-          ls -l droidtop/native/target/*-linux-android/release/libdroidtop_agent.so 2>/dev/null || true
-
   # A green main whose version has no tag yet is released: CI tags v<version> on this commit, and that tag
   # is what programs and the other libraries pin (mytop-project/tracker#867 D2). To release, raise the version
   # in the root Cargo.toml (and the CHANGELOG) in the change that needs it.
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test, aidl, droidtop-agent, semver, droidtop, kotlin]
+    needs: [test, aidl, droidtop-agent, semver, kotlin]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
