@@ -5,6 +5,13 @@ All notable changes to mytop-plugins. Versions follow [Semantic Versioning](http
 
 ## [Unreleased]
 
+## [0.5.0]
+
+### Changed (breaking)
+- Use mytop-sync v0.4.0, which adds the `apps` protocol (Android apps following the person between paired devices,
+  mytop-project/tracker#1012). Its core types are a new minor version, so a program moves mytop-sync and this library
+  together. Nothing else changed here.
+
 ## [0.4.0]
 
 ### Changed (breaking)
