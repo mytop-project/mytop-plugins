@@ -5,6 +5,11 @@ All notable changes to mytop-plugins. Versions follow [Semantic Versioning](http
 
 ## [Unreleased]
 
+## [0.6.0]
+
+### Changed (breaking)
+- Align shared public plugin context types with mytop-sync 0.5 and the corresponding library family. Consumers must update the family together.
+
 ## [0.5.0]
 
 ### Changed (breaking)
