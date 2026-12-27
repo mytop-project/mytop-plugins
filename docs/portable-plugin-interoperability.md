@@ -1,5 +1,9 @@
 # Portable plugin interoperability
 
+> Historical interoperability proposal. The shared facet/manifest contract does not make Android-specific
+> native or Flutter payloads portable, and this document does not grant runtime or signer authority.
+> Host support, package architecture, permission and enrollment must each be established independently.
+
 The first slice runs one original pure-Python bundle on OniiDroid and Lavender through the same version-2 JSON handler contract. The shared manager coordinates verified records, invocation and resource lifetime. Each host retains its existing trust decisions, user approval, execution isolation and broker. Lavender's stock widget path remains available under its own loader and policy.
 
 ## Source audit

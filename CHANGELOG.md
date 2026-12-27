@@ -5,6 +5,9 @@ All notable changes to mytop-plugins. Versions follow [Semantic Versioning](http
 
 ## [Unreleased]
 
+### Added
+- Restore the shared Kotlin manifest identifiers and portable plugin interoperability design contract. Manifest identifiers are metadata, not runtime support or permission grants.
+
 ## [0.6.0]
 
 ### Changed (breaking)
