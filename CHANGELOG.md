@@ -6,6 +6,7 @@ All notable changes to mytop-plugins. Versions follow [Semantic Versioning](http
 ## [Unreleased]
 
 ### Added
+- Define the shared Login facet v1 and host-owned account projection, with strict declaration admission and no credential payloads.
 - Restore the shared Kotlin manifest identifiers and portable plugin interoperability design contract. Manifest identifiers are metadata, not runtime support or permission grants.
 
 ## [0.6.0]

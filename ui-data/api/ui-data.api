@@ -25,6 +25,11 @@ public final class dev/droidtop/lib/plugins/ui/ActionItem : dev/droidtop/lib/plu
 public final class dev/droidtop/lib/plugins/ui/ActionItem$Companion {
 }
 
+public final class dev/droidtop/lib/plugins/ui/AdmittedOwners {
+	public fun <init> (Ljava/util/Set;Ljava/util/Map;)V
+	public final fun admits (Ldev/droidtop/lib/plugins/ui/LoginOwner;)Z
+}
+
 public final class dev/droidtop/lib/plugins/ui/AsyncActionItem : dev/droidtop/lib/plugins/ui/CatalogItem {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ldev/droidtop/lib/plugins/ui/RowTag;Ldev/droidtop/lib/plugins/ui/StatusMark;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function3;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ldev/droidtop/lib/plugins/ui/RowTag;Ldev/droidtop/lib/plugins/ui/StatusMark;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function3;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -310,6 +315,181 @@ public final class dev/droidtop/lib/plugins/ui/JobLook : java/lang/Enum {
 public final class dev/droidtop/lib/plugins/ui/JobLook$Companion {
 	public final fun of (Ljava/lang/Float;)Ldev/droidtop/lib/plugins/ui/JobLook;
 	public final fun words (Ldev/droidtop/lib/plugins/ui/JobLook;)Ljava/lang/String;
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginAction : java/lang/Enum {
+	public static final field MANAGE Ldev/droidtop/lib/plugins/ui/LoginAction;
+	public static final field RECONNECT Ldev/droidtop/lib/plugins/ui/LoginAction;
+	public static final field SIGN_IN Ldev/droidtop/lib/plugins/ui/LoginAction;
+	public static final field SIGN_OUT Ldev/droidtop/lib/plugins/ui/LoginAction;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/droidtop/lib/plugins/ui/LoginAction;
+	public static fun values ()[Ldev/droidtop/lib/plugins/ui/LoginAction;
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginDeclaration {
+	public fun <init> (Ldev/droidtop/lib/plugins/ui/LoginOwner$Plugin;Ldev/droidtop/lib/plugins/ui/LoginFacetV1;)V
+	public final fun component1 ()Ldev/droidtop/lib/plugins/ui/LoginOwner$Plugin;
+	public final fun component2 ()Ldev/droidtop/lib/plugins/ui/LoginFacetV1;
+	public final fun copy (Ldev/droidtop/lib/plugins/ui/LoginOwner$Plugin;Ldev/droidtop/lib/plugins/ui/LoginFacetV1;)Ldev/droidtop/lib/plugins/ui/LoginDeclaration;
+	public static synthetic fun copy$default (Ldev/droidtop/lib/plugins/ui/LoginDeclaration;Ldev/droidtop/lib/plugins/ui/LoginOwner$Plugin;Ldev/droidtop/lib/plugins/ui/LoginFacetV1;ILjava/lang/Object;)Ldev/droidtop/lib/plugins/ui/LoginDeclaration;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFacet ()Ldev/droidtop/lib/plugins/ui/LoginFacetV1;
+	public final fun getOwner ()Ldev/droidtop/lib/plugins/ui/LoginOwner$Plugin;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class dev/droidtop/lib/plugins/ui/LoginFacetParse {
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginFacetParse$Accepted : dev/droidtop/lib/plugins/ui/LoginFacetParse {
+	public fun <init> (Ldev/droidtop/lib/plugins/ui/LoginFacetV1;)V
+	public final fun component1 ()Ldev/droidtop/lib/plugins/ui/LoginFacetV1;
+	public final fun copy (Ldev/droidtop/lib/plugins/ui/LoginFacetV1;)Ldev/droidtop/lib/plugins/ui/LoginFacetParse$Accepted;
+	public static synthetic fun copy$default (Ldev/droidtop/lib/plugins/ui/LoginFacetParse$Accepted;Ldev/droidtop/lib/plugins/ui/LoginFacetV1;ILjava/lang/Object;)Ldev/droidtop/lib/plugins/ui/LoginFacetParse$Accepted;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFacet ()Ldev/droidtop/lib/plugins/ui/LoginFacetV1;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginFacetParse$Rejected : dev/droidtop/lib/plugins/ui/LoginFacetParse {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Ldev/droidtop/lib/plugins/ui/LoginFacetParse$Rejected;
+	public static synthetic fun copy$default (Ldev/droidtop/lib/plugins/ui/LoginFacetParse$Rejected;Ljava/lang/String;ILjava/lang/Object;)Ldev/droidtop/lib/plugins/ui/LoginFacetParse$Rejected;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginFacetV1 {
+	public static final field Companion Ldev/droidtop/lib/plugins/ui/LoginFacetV1$Companion;
+	public static final field KIND Ljava/lang/String;
+	public static final field TARGET Ljava/lang/String;
+	public static final field VERSION J
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConnection ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginFacetV1$Companion {
+	public final fun parse (Ljava/util/Map;)Ldev/droidtop/lib/plugins/ui/LoginFacetParse;
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginMethod : java/lang/Enum {
+	public static final field APP_APPROVAL Ldev/droidtop/lib/plugins/ui/LoginMethod;
+	public static final field BROWSER Ldev/droidtop/lib/plugins/ui/LoginMethod;
+	public static final field BROWSER_PASSKEY Ldev/droidtop/lib/plugins/ui/LoginMethod;
+	public static final field DEVICE_CODE Ldev/droidtop/lib/plugins/ui/LoginMethod;
+	public static final field HOST_API_KEY Ldev/droidtop/lib/plugins/ui/LoginMethod;
+	public static final field HOST_WEB_FORM Ldev/droidtop/lib/plugins/ui/LoginMethod;
+	public static final field OS_PASSWORD_AUTOFILL Ldev/droidtop/lib/plugins/ui/LoginMethod;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/droidtop/lib/plugins/ui/LoginMethod;
+	public static fun values ()[Ldev/droidtop/lib/plugins/ui/LoginMethod;
+}
+
+public abstract interface class dev/droidtop/lib/plugins/ui/LoginOwner {
+	public abstract fun getKey ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginOwner$BuiltIn : dev/droidtop/lib/plugins/ui/LoginOwner {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Ldev/droidtop/lib/plugins/ui/LoginOwner$BuiltIn;
+	public static synthetic fun copy$default (Ldev/droidtop/lib/plugins/ui/LoginOwner$BuiltIn;Ljava/lang/String;ILjava/lang/Object;)Ldev/droidtop/lib/plugins/ui/LoginOwner$BuiltIn;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public fun getKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginOwner$Plugin : dev/droidtop/lib/plugins/ui/LoginOwner {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Ldev/droidtop/lib/plugins/ui/LoginOwner$Plugin;
+	public static synthetic fun copy$default (Ldev/droidtop/lib/plugins/ui/LoginOwner$Plugin;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ldev/droidtop/lib/plugins/ui/LoginOwner$Plugin;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGeneration ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public fun getKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginProjection {
+	public static final field INSTANCE Ldev/droidtop/lib/plugins/ui/LoginProjection;
+	public final fun admit (Ljava/util/List;Ljava/util/List;Ldev/droidtop/lib/plugins/ui/AdmittedOwners;)Ldev/droidtop/lib/plugins/ui/LoginProjectionResult;
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginProjectionResult {
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Ljava/util/List;)Ldev/droidtop/lib/plugins/ui/LoginProjectionResult;
+	public static synthetic fun copy$default (Ldev/droidtop/lib/plugins/ui/LoginProjectionResult;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Ldev/droidtop/lib/plugins/ui/LoginProjectionResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRecords ()Ljava/util/List;
+	public final fun getRejections ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun resolve (Ldev/droidtop/lib/plugins/ui/LoginOwner;Ljava/lang/String;)Ldev/droidtop/lib/plugins/ui/LoginRecord;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginRecord {
+	public fun <init> (Ldev/droidtop/lib/plugins/ui/LoginOwner;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ldev/droidtop/lib/plugins/ui/LoginState;Ljava/util/Set;Ljava/util/Set;)V
+	public synthetic fun <init> (Ldev/droidtop/lib/plugins/ui/LoginOwner;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ldev/droidtop/lib/plugins/ui/LoginState;Ljava/util/Set;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ldev/droidtop/lib/plugins/ui/LoginOwner;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ldev/droidtop/lib/plugins/ui/LoginState;
+	public final fun component6 ()Ljava/util/Set;
+	public final fun component7 ()Ljava/util/Set;
+	public final fun copy (Ldev/droidtop/lib/plugins/ui/LoginOwner;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ldev/droidtop/lib/plugins/ui/LoginState;Ljava/util/Set;Ljava/util/Set;)Ldev/droidtop/lib/plugins/ui/LoginRecord;
+	public static synthetic fun copy$default (Ldev/droidtop/lib/plugins/ui/LoginRecord;Ldev/droidtop/lib/plugins/ui/LoginOwner;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ldev/droidtop/lib/plugins/ui/LoginState;Ljava/util/Set;Ljava/util/Set;ILjava/lang/Object;)Ldev/droidtop/lib/plugins/ui/LoginRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccountDisplay ()Ljava/lang/String;
+	public final fun getActions ()Ljava/util/Set;
+	public final fun getConnectionId ()Ljava/lang/String;
+	public final fun getMethods ()Ljava/util/Set;
+	public final fun getOwner ()Ldev/droidtop/lib/plugins/ui/LoginOwner;
+	public final fun getProviderDisplayName ()Ljava/lang/String;
+	public final fun getResolutionKey ()Ljava/lang/String;
+	public final fun getState ()Ldev/droidtop/lib/plugins/ui/LoginState;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginRejection {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Ldev/droidtop/lib/plugins/ui/LoginRejection;
+	public static synthetic fun copy$default (Ldev/droidtop/lib/plugins/ui/LoginRejection;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ldev/droidtop/lib/plugins/ui/LoginRejection;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getResolutionKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/droidtop/lib/plugins/ui/LoginState : java/lang/Enum {
+	public static final field NEEDS_RECONNECT Ldev/droidtop/lib/plugins/ui/LoginState;
+	public static final field SIGNED_IN Ldev/droidtop/lib/plugins/ui/LoginState;
+	public static final field SIGNED_OUT Ldev/droidtop/lib/plugins/ui/LoginState;
+	public static final field UNAVAILABLE Ldev/droidtop/lib/plugins/ui/LoginState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/droidtop/lib/plugins/ui/LoginState;
+	public static fun values ()[Ldev/droidtop/lib/plugins/ui/LoginState;
 }
 
 public final class dev/droidtop/lib/plugins/ui/NestedScreenItem : dev/droidtop/lib/plugins/ui/CatalogItem {

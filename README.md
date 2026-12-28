@@ -10,6 +10,8 @@ each program has its own scaffold and pins a tagged release of each library it u
 | `manifest` (Kotlin, plain JVM) | [`manifest`](manifest) | the closed sets a plugin manifest names: `PluginKind` and `PluginCapability`, with their ids. Package kept as `dev.droidtop.pluginhost`; these identifiers describe manifest metadata, not platform compatibility or authorization. Consumers need their own integration and host capability checks |
 | AIDL (Android only) | [`android/aidl`](android/README.md) | the plugin host's Android interface: `IPluginRuntime`, `IPluginRuntimeCallback`, `IPluginHostBroker`, `IAppInterfaceDoor` |
 
+The [Login facet v1](docs/login-facet-v1.md) is the portable declaration and host-owned account projection for Accounts & Credentials. Its [wire schema](schemas/login-facet-v1.schema.json) is shared by all host adapters; it does not establish host capability or permission.
+
 Used by: droidtop-agent (and through it droidtop) for the crate; droidtop and Enginehost for the AIDL, once each
 moves its copy onto this one.
 
