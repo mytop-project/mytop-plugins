@@ -25,7 +25,7 @@ class NoticeDialogsTest {
     private val danger = DangerConfirm(Notice(NoticeTone.Danger, "Allow full access?", recommendation = "We recommend Cancel."), "Install anyway")
     private val hosts = mutableListOf<Any>()
 
-    private fun attach(): Any = Any().also { NoticeDialogs.attachHost(it); hosts += it }
+    private fun attach(token: Any = Any()): Any = token.also { NoticeDialogs.attachHost(it); hosts += it }
 
     @After
     fun detach() {
@@ -86,5 +86,111 @@ class NoticeDialogsTest {
         assertFalse(next.danger)
         NoticeDialogs.answer(next, ConfirmAnswer.Proceed)
         assertEquals(ConfirmAnswer.Proceed, second.await())
+    }
+
+    private suspend fun openRequest(): dev.droidtop.lib.plugins.ui.NoticeDialogs.Request = withTimeout(1_000) {
+        while (NoticeDialogs.pending.value == null) yield()
+        NoticeDialogs.pending.value!!
+    }
+
+    @Test
+    fun `the last host detaching cancels the open question and the queued ones`() = runBlocking {
+        val host = attach()
+        val first = async { NoticeDialogs.confirmDanger(danger) }
+        val shown = openRequest()
+        val queued = async { NoticeDialogs.confirm(Notice(NoticeTone.Caution, "Turn on?"), proceedLabel = "Turn on") }
+        yield()
+        assertTrue(NoticeDialogs.pending.value === shown)
+        NoticeDialogs.detachHost(host)
+        assertEquals(ConfirmAnswer.Cancel, withTimeout(1_000) { first.await() })
+        assertEquals(ConfirmAnswer.Cancel, withTimeout(1_000) { queued.await() })
+        assertNull(NoticeDialogs.pending.value)
+    }
+
+    @Test
+    fun `a remaining host still handles the open question`() = runBlocking {
+        val first = attach()
+        attach()
+        val answer = async { NoticeDialogs.confirmDanger(danger) }
+        val shown = openRequest()
+        NoticeDialogs.detachHost(first)
+        yield()
+        assertTrue(NoticeDialogs.pending.value === shown)
+        NoticeDialogs.answer(shown, ConfirmAnswer.Proceed)
+        assertEquals(ConfirmAnswer.Proceed, withTimeout(1_000) { answer.await() })
+    }
+
+    @Test
+    fun `a stale answer does not clear a different question and a new question after detach is Cancel`() = runBlocking {
+        val host = attach()
+        val first = async { NoticeDialogs.confirmDanger(danger) }
+        val old = openRequest()
+        NoticeDialogs.detachHost(host)
+        assertEquals(ConfirmAnswer.Cancel, withTimeout(1_000) { first.await() })
+        assertEquals(ConfirmAnswer.Cancel, withTimeout(1_000) { NoticeDialogs.confirmDanger(danger) })
+        attach()
+        val second = async { NoticeDialogs.confirmDanger(danger) }
+        val next = openRequest()
+        NoticeDialogs.answer(old, ConfirmAnswer.Proceed)
+        assertTrue(NoticeDialogs.pending.value === next)
+        NoticeDialogs.answer(next, ConfirmAnswer.Proceed)
+        assertEquals(ConfirmAnswer.Proceed, withTimeout(1_000) { second.await() })
+    }
+
+    @Test
+    fun `a queued question stays cancelled when a new host attaches right after the last detaches`() = runBlocking {
+        val host = attach()
+        val first = async { NoticeDialogs.confirmDanger(danger) }
+        val shown = openRequest()
+        val queued = async { NoticeDialogs.confirm(Notice(NoticeTone.Caution, "Turn on?"), proceedLabel = "Turn on") }
+        yield() // the queued question is now waiting behind [shown]
+        assertTrue(NoticeDialogs.pending.value === shown)
+        NoticeDialogs.detachHost(host)
+        val replacement = attach() // before either waiter has woken
+        assertEquals(ConfirmAnswer.Cancel, withTimeout(1_000) { first.await() })
+        assertEquals(ConfirmAnswer.Cancel, withTimeout(1_000) { queued.await() })
+        assertNull(NoticeDialogs.pending.value)
+        // A question asked after the new host attached is a new one and works.
+        val fresh = async { NoticeDialogs.confirmDanger(danger) }
+        val next = openRequest()
+        assertTrue(NoticeDialogs.drawsHere(replacement))
+        NoticeDialogs.answer(next, ConfirmAnswer.Proceed)
+        assertEquals(ConfirmAnswer.Proceed, withTimeout(1_000) { fresh.await() })
+    }
+
+    @Test
+    fun `hosts are told apart by identity, not equality`() = runBlocking {
+        class Token(val id: Int) {
+            override fun equals(other: Any?) = other is Token && other.id == id
+            override fun hashCode() = id
+        }
+        val a = Token(1)
+        val b = Token(1)
+        assertEquals(a, b)
+        attach(a)
+        attach(b)
+        assertEquals(2, NoticeDialogs.hostTokens.value.size)
+        val answer = async { NoticeDialogs.confirmDanger(danger) }
+        val shown = openRequest()
+        NoticeDialogs.detachHost(a)
+        NoticeDialogs.detachHost(a) // already gone: must not take the equal-valued b with it
+        yield()
+        assertTrue(NoticeDialogs.drawsHere(b))
+        assertEquals(1, NoticeDialogs.hostTokens.value.size)
+        assertTrue(NoticeDialogs.pending.value === shown)
+        NoticeDialogs.answer(shown, ConfirmAnswer.Proceed)
+        assertEquals(ConfirmAnswer.Proceed, withTimeout(1_000) { answer.await() })
+    }
+
+    @Test
+    fun `concurrent attach detach and ask never hang`() = runBlocking {
+        repeat(200) {
+            val host = attach()
+            val asked = async(kotlinx.coroutines.Dispatchers.Default) { NoticeDialogs.confirmDanger(danger) }
+            val detached = async(kotlinx.coroutines.Dispatchers.Default) { NoticeDialogs.detachHost(host) }
+            detached.await()
+            assertEquals(ConfirmAnswer.Cancel, withTimeout(2_000) { asked.await() })
+            assertNull(NoticeDialogs.pending.value)
+        }
     }
 }

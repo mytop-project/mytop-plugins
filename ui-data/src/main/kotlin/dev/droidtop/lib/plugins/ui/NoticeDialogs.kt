@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
 
 /**
  * A danger dialog's question (docs/SPEC.md 7k, "Notices": the danger dialog). [notice] is a Danger notice: its
@@ -52,15 +51,44 @@ object NoticeDialogs {
 
     private val hosts = MutableStateFlow<List<Any>>(emptyList())
 
+    // Guards every change to [hosts] and [_pending] together with [epoch], so a host list change, a publication and
+    // an answer or detach are each one step. Nothing suspends while it is held.
+    private val lock = Any()
+
+    // Bumped each time the last host detaches. A question remembers the epoch it was asked in and answers Cancel
+    // when it wakes in a later one, so a queued ask cannot show on a host that attached after the surface it was
+    // asked for went away. Guarded by [lock].
+    private var epoch = 0L
+
     /** Whether [token] is the host that draws: the one attached last (the surface on top). */
     fun drawsHere(token: Any): Boolean = hosts.value.lastOrNull() === token
 
     /** The hosts in attach order, for a host composable to observe [drawsHere] changing. */
     val hostTokens: StateFlow<List<Any>> = hosts.asStateFlow()
 
-    fun attachHost(token: Any) = hosts.update { it - token + token }
+    /** Attaches [token] as the host on top; hosts are told apart by identity, as in [drawsHere]. */
+    fun attachHost(token: Any) = synchronized(lock) {
+        hosts.value = hosts.value.filterNot { it === token } + token
+    }
 
-    fun detachHost(token: Any) = hosts.update { it - token }
+    /**
+     * Detaches [token] (by identity). When it was the last host nothing can draw the open question, so it is answered
+     * Cancel and cleared, and the questions queued behind it answer Cancel as they wake, even if another host has
+     * attached by then. With another host remaining the open question stays.
+     */
+    fun detachHost(token: Any): Unit = synchronized(lock) {
+        val before = hosts.value
+        val after = before.filterNot { it === token }
+        if (after.size == before.size) return@synchronized
+        hosts.value = after
+        if (after.isEmpty()) {
+            epoch++
+            _pending.value?.let {
+                _pending.value = null
+                it.answer.complete(ConfirmAnswer.Cancel)
+            }
+        }
+    }
 
     /**
      * Waits up to [timeoutMs] for a surface to attach; true once one is. For a question asked during a switch, when
@@ -79,23 +107,33 @@ object NoticeDialogs {
         ask(Request(notice, proceedLabel, cancelLabel, emptyList(), danger = false))
 
     private suspend fun ask(request: Request): ConfirmAnswer {
-        if (hosts.value.isEmpty()) return ConfirmAnswer.Cancel
-        // One at a time: a second question waits for the first to be answered.
+        val askedIn = synchronized(lock) { if (hosts.value.isEmpty()) null else epoch } ?: return ConfirmAnswer.Cancel
+        // One at a time: a second question waits for the first to be answered, then tries again.
         while (true) {
-            val current = _pending.value ?: if (_pending.compareAndSet(null, request)) break else continue
-            current.answer.await()
+            val blocker = synchronized(lock) {
+                if (hosts.value.isEmpty() || epoch != askedIn) return ConfirmAnswer.Cancel
+                val open = _pending.value
+                if (open == null) _pending.value = request
+                open
+            } ?: break
+            blocker.answer.await()
         }
         return try {
             request.answer.await()
         } finally {
-            request.answer.complete(ConfirmAnswer.Cancel)
-            _pending.compareAndSet(request, null)
+            synchronized(lock) {
+                if (_pending.value === request) _pending.value = null
+                request.answer.complete(ConfirmAnswer.Cancel)
+            }
         }
     }
 
     /** The host's answer. A dismissal that is not a press of the proceed button is [ConfirmAnswer.Cancel]. */
     fun answer(request: Request, answer: ConfirmAnswer) {
-        request.answer.complete(answer)
-        _pending.compareAndSet(request, null)
+        synchronized(lock) {
+            if (_pending.value !== request) return
+            _pending.value = null
+            request.answer.complete(answer)
+        }
     }
 }
