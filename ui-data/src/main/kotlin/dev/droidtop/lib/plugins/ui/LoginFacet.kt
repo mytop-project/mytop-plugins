@@ -13,9 +13,25 @@ private const val MAX_DISPLAY = 80
 private fun cleanDisplay(s: String): Boolean =
     s.isNotBlank() && s.length <= MAX_DISPLAY && s.none { it.isISOControl() }
 
-/** Match JSON Schema's numerical integer semantics, never coerce a string or Boolean. */
-private fun isIntegral(v: Any?, expected: Long): Boolean = v is Number &&
-    runCatching { java.math.BigDecimal(v.toString()).compareTo(java.math.BigDecimal.valueOf(expected)) == 0 }.getOrDefault(false)
+private val DECIMAL_TEXT = Regex("^\\+?([0-9]*)(?:\\.([0-9]*))?(?:[eE]([+-]?[0-9]+))?$")
+
+/**
+ * True only for a [Number] whose exact decimal text equals 1 (`1`, `1.0`, `1E0`, `0.1E1`, ...). Portable: no JVM-only
+ * types and no Double conversion, so arbitrary-precision values extremely near 1 are rejected. NaN, infinities,
+ * negatives, strings and Booleans never match.
+ */
+private fun isOne(v: Any?): Boolean {
+    if (v !is Number) return false
+    val text = runCatching { v.toString() }.getOrNull() ?: return false
+    val m = DECIMAL_TEXT.matchEntire(text) ?: return false
+    val intPart = m.groupValues[1]
+    val digits = intPart + m.groupValues[2]
+    val exp = m.groupValues[3].ifEmpty { "0" }.toLongOrNull() ?: return false
+    val nonZero = digits.filter { it != '0' }
+    if (nonZero != "1") return false
+    // value = 0.<digits> * 10^(intPart.length + exp); the lone 1 at index i makes it 10^(point - i - 1).
+    return exp == digits.indexOf('1') + 1L - intPart.length
+}
 
 /** Outcome of strict facet parsing: either an accepted [LoginFacetV1] or a stable rejection [reason]. */
 sealed interface LoginFacetParse {
@@ -48,7 +64,7 @@ class LoginFacetV1 private constructor(val id: String, val connection: String) {
             val id = raw["id"] as? String ?: return no("bad id")
             if (!FACET_ID.matches(id)) return no("bad id")
             if (raw["kind"] != KIND) return no("bad kind")
-            if (!isIntegral(raw["v"], VERSION)) return no("unsupported v")
+            if (!isOne(raw["v"])) return no("unsupported v")
             val subject = raw["subject"] as? Map<*, *> ?: return no("bad subject")
             if (subject.size != 1 || subject["type"] != "plugin") return no("bad subject")
             val targets = raw["targets"] as? List<*> ?: return no("bad targets")

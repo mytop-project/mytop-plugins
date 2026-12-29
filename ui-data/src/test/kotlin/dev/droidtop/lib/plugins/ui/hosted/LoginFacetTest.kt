@@ -75,6 +75,51 @@ class LoginFacetTest {
     }
 
     @Test
+    fun `version accepts every numeric form equal to one`() {
+        val ones = listOf<Number>(
+            1, 1L, 1.toShort(), 1.toByte(), 1.0, 1.0f,
+            java.math.BigInteger.ONE, java.math.BigDecimal.ONE, java.math.BigDecimal("1.000"),
+            java.math.BigDecimal("1E0"), java.math.BigDecimal("1e+0"), java.math.BigDecimal("0.1E1"),
+            java.math.BigDecimal("10E-1"), java.math.BigDecimal("0.01E2"),
+            java.math.BigDecimal("1." + "0".repeat(400)),
+        )
+        for (n in ones) assertTrue(n.toString(), LoginFacetV1.parse(wire().apply { put("v", n) }) is LoginFacetParse.Accepted)
+    }
+
+    @Test
+    fun `version rejects near-one non-one and non-number values`() {
+        val bad = listOf<Any?>(
+            0, -1, 2, 10, 0L, 1.1, 0.1, -1.0, 1.0000000000000002, 0.9999999999999999,
+            Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Float.NaN,
+            java.math.BigInteger.TEN, java.math.BigInteger.ZERO, java.math.BigInteger.ONE.negate(),
+            java.math.BigDecimal("1." + "0".repeat(400) + "1"), java.math.BigDecimal("0." + "9".repeat(400)),
+            java.math.BigDecimal("1E1"), java.math.BigDecimal("0.1E0"), java.math.BigDecimal("-1"),
+            "1", "1.0", true, false, null, listOf(1), mapOf("v" to 1),
+        )
+        for (n in bad) assertTrue(n.toString(), rejected(wire().apply { put("v", n) }))
+    }
+
+    @Test
+    fun `version preserves exact decimal representations and rejects a failing Number`() {
+        // Some JVM JSON adapters provide a Number wrapper whose text preserves the wire decimal.
+        fun wrapped(text: String?) = object : Number() {
+            override fun toByte() = 0.toByte()
+            override fun toShort() = 0.toShort()
+            override fun toInt() = 0
+            override fun toLong() = 0L
+            override fun toFloat() = 0f
+            override fun toDouble() = 0.0
+            override fun toString() = text ?: error("unreadable number")
+        }
+        for (v in listOf(".1E1", "1.", "+01.000", "1e-0", "001E0")) {
+            assertTrue(v, LoginFacetV1.parse(wire().apply { put("v", wrapped(v)) }) is LoginFacetParse.Accepted)
+        }
+        for (v in listOf("", ".", "1e9223372036854775807", "1E-9223372036854775808", "1e", "1.0001", null)) {
+            assertTrue(rejected(wire().apply { put("v", wrapped(v)) }))
+        }
+    }
+
+    @Test
     fun `record model refuses unsupported combinations`() {
         fun bad(block: () -> Unit) = try { block(); fail() } catch (_: IllegalArgumentException) {}
         bad { LoginRecord(plugin, "site", "A", null, LoginState.SIGNED_OUT, setOf(LoginMethod.BROWSER_PASSKEY), emptySet()) }

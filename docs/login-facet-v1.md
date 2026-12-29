@@ -15,6 +15,10 @@ Reference types: `ui-data` `LoginFacet.kt` (package `dev.droidtop.lib.plugins.ui
 - v1 defines no `priority` or `ttl`. A plugin MUST NOT supply args, actions, login URLs, signed-in state,
   account names, tokens, passwords, secrets or credentials; any such field is an unknown field.
 
+Source portability: `LoginFacet.kt` is plain common Kotlin with no JVM-only references. The `v` check is an exact
+decimal-text comparison with 1 (no `Double` conversion), so it behaves the same on JVM and Kotlin/Native. This only
+covers the source file; native host integration is separate work.
+
 ## Host rules
 
 1. The host determines the owner (built-in, or plugin id) from where the declaration was read, and independently
