@@ -19,6 +19,34 @@ Source portability: `LoginFacet.kt` is plain common Kotlin with no JVM-only refe
 decimal-text comparison with 1 (no `Double` conversion), so it behaves the same on JVM and Kotlin/Native. This only
 covers the source file; native host integration is separate work.
 
+## Shared conformance corpus
+
+`schemas/login-facet-v1.vectors.json` is one language-neutral array of `{name, valid, facet}` records. Every validator
+and parser consumes this same file. The schema ends `id` and `connection` with `(?![\s\S])` (strict end of input)
+instead of `$`, because Python `re` lets `$` match before a trailing newline and ECMAScript does not; the grammar is
+unchanged and the Kotlin parser's full-string match already rejects a trailing newline.
+
+```sh
+python3 schemas/test_login_facet_vectors.py                  # jsonschema Draft202012Validator
+node schemas/test-login-facet-vectors.cjs                    # Ajv2020 (ajv must be resolvable, e.g. NODE_PATH)
+# Kotlin/JVM (set SERIAL_JSON_JAR and SERIAL_CORE_JAR to installed 1.9.0 JVM libraries):
+model=ui-data/src/main/kotlin/dev/droidtop/lib/plugins/ui/LoginFacet.kt
+fixture=ui-data/src/nativeTest/kotlin/dev/droidtop/plugins/conformance/LoginFacetVectorFixture.kt
+kotlinc "$model" "$fixture" -classpath "$SERIAL_JSON_JAR:$SERIAL_CORE_JAR" -include-runtime -d vectors.jar
+java -cp "vectors.jar:$SERIAL_JSON_JAR:$SERIAL_CORE_JAR" dev.droidtop.plugins.conformance.LoginFacetVectorFixtureKt \
+  < schemas/login-facet-v1.vectors.json
+# Kotlin/Native Linux (set SERIAL_JSON_KLIB and SERIAL_CORE_KLIB to installed 1.9.0 linuxX64 libraries):
+kotlinc-native "$model" "$fixture" -library "$SERIAL_JSON_KLIB" -library "$SERIAL_CORE_KLIB" \
+  -target linux_x64 -entry dev.droidtop.plugins.conformance.main -o vectors-native
+./vectors-native.kexe < schemas/login-facet-v1.vectors.json
+```
+
+Limitations: this is source-only conformance; no production parser, host wiring or package manifest is added. Every
+numeric value in the corpus is exactly representable as an IEEE-754 double, so Ajv and the exact parser agree. A host
+JSON decoder MUST preserve number precision (the Kotlin fixture keeps the lexical text); exact-number near-one cases
+beyond double precision are covered separately by the JVM `LoginFacetTest`; `LoginFacetNativeFixture` also checks
+adjacent floating-point values and the native projection.
+
 ## Host rules
 
 1. The host determines the owner (built-in, or plugin id) from where the declaration was read, and independently

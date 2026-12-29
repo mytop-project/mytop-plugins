@@ -5,9 +5,9 @@
   "additionalProperties": false,
   "required": ["id", "kind", "v", "subject", "targets", "connection"],
   "properties": {
-    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(?![\\s\\S])" },
     "kind": { "const": "login" },
-    "v": { "const": 1 },
+    "v": { "type": "number", "const": 1 },
     "subject": {
       "type": "object",
       "additionalProperties": false,
@@ -23,7 +23,7 @@
     "connection": {
       "description": "Local connection reference, resolved by the host as namespaced owner + connection.",
       "type": "string",
-      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
     }
   }
 }

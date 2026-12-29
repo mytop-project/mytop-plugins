@@ -10,6 +10,7 @@ All notable changes to mytop-plugins. Versions follow [Semantic Versioning](http
 - Restore the shared Kotlin manifest identifiers and portable plugin interoperability design contract. Manifest identifiers are metadata, not runtime support or permission grants.
 
 ### Fixed
+- Make the Login facet v1 schema reject a trailing newline in `id` and `connection` under Python and ECMAScript validators alike, matching the Kotlin parser; add a shared conformance corpus with Python, Ajv and Kotlin fixtures. The accepted grammar is unchanged.
 - Make the shared Login facet source compilable on Kotlin/Native without changing its exact JVM numeric version semantics.
 - Cancel pending and queued plugin confirmation dialogs when their final UI surface closes; keep the open dialog on another attached surface.
 
