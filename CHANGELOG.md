@@ -9,6 +9,9 @@ All notable changes to mytop-plugins. Versions follow [Semantic Versioning](http
 - Define the shared Login facet v1 and host-owned account projection, with strict declaration admission and no credential payloads.
 - Restore the shared Kotlin manifest identifiers and portable plugin interoperability design contract. Manifest identifiers are metadata, not runtime support or permission grants.
 
+### Fixed
+- Cancel pending and queued plugin confirmation dialogs when their final UI surface closes; keep the open dialog on another attached surface.
+
 ## [0.6.0]
 
 ### Changed (breaking)
