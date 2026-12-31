@@ -40,6 +40,11 @@ jobs:
         with:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      # windowcast's identity and pairing are called in the shared library libonii-windowcast
+      # (mytop-project/tracker#1035): it is built first, at the commit Cargo.toml pins.
+      - name: Stage libonii-windowcast
+        shell: bash
+        run: scripts/stage-windowcast-lib.sh
       - name: Format check
         if: runner.os == 'Linux'
         run: cargo fmt --all -- --check
@@ -152,7 +157,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: mytop-project/mytop-sync
-          ref: v0.3.0
+          ref: e6bb104f54f8e3b7d3ec60bded5a55793252b39b
           path: sync
           persist-credentials: false
       - name: The droidtop-agent branch this change goes with
@@ -183,6 +188,8 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         with:
           workspaces: agent
+      - name: Stage libonii-windowcast
+        run: lib/scripts/stage-windowcast-lib.sh
       # droidtop-agent's stream crate links windowcast's host, which links libpam (as droidtop-agent's own CI installs).
       - name: Install libpam for the stream test
         run: sudo apt-get update && sudo apt-get install -y libpam0g-dev
