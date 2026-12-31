@@ -1615,7 +1615,7 @@ dependencies = [
 
 [[package]]
 name = "plugins-contexts"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "serde_json",
  "sha2 0.10.9",
