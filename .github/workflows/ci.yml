@@ -157,7 +157,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: mytop-project/mytop-sync
-          ref: e6bb104f54f8e3b7d3ec60bded5a55793252b39b
+          ref: e0cef545f99bc55d839987e8c4304312b76de109
           path: sync
           persist-credentials: false
       - name: The droidtop-agent branch this change goes with
