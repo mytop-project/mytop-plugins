@@ -12,8 +12,8 @@ name = "droidtop_agent_contexts"
 path = "src/lib.rs"
 
 [dependencies]
-droidtop-agent-core = { package = "sync-core", git = "https://github.com/mytop-project/mytop-sync", rev = "e0cef545f99bc55d839987e8c4304312b76de109" }
-droidtop-agent-store = { package = "sync-store", git = "https://github.com/mytop-project/mytop-sync", rev = "e0cef545f99bc55d839987e8c4304312b76de109" }
+droidtop-agent-core = { package = "sync-core", git = "https://github.com/mytop-project/mytop-sync", rev = "0d2f84234234d06edda1d6c40d1739692d2fbc0f" }
+droidtop-agent-store = { package = "sync-store", git = "https://github.com/mytop-project/mytop-sync", rev = "0d2f84234234d06edda1d6c40d1739692d2fbc0f" }
 serde_json.workspace = true
 sha2.workspace = true
 # Fetches an adapter a plugin offered, once the person approved it.

@@ -2225,8 +2225,8 @@ dependencies = [
 
 [[package]]
 name = "sync-core"
-version = "0.6.2"
-source = "git+https://github.com/mytop-project/mytop-sync?rev=e0cef545f99bc55d839987e8c4304312b76de109#e0cef545f99bc55d839987e8c4304312b76de109"
+version = "0.6.3"
+source = "git+https://github.com/mytop-project/mytop-sync?rev=0d2f84234234d06edda1d6c40d1739692d2fbc0f#0d2f84234234d06edda1d6c40d1739692d2fbc0f"
 dependencies = [
  "age",
  "boringtun",
@@ -2253,8 +2253,8 @@ dependencies = [
 
 [[package]]
 name = "sync-store"
-version = "0.6.2"
-source = "git+https://github.com/mytop-project/mytop-sync?rev=e0cef545f99bc55d839987e8c4304312b76de109#e0cef545f99bc55d839987e8c4304312b76de109"
+version = "0.6.3"
+source = "git+https://github.com/mytop-project/mytop-sync?rev=0d2f84234234d06edda1d6c40d1739692d2fbc0f#0d2f84234234d06edda1d6c40d1739692d2fbc0f"
 dependencies = [
  "dirs",
  "gethostname",

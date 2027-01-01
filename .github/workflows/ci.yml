@@ -157,7 +157,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: mytop-project/mytop-sync
-          ref: e0cef545f99bc55d839987e8c4304312b76de109
+          ref: 0d2f84234234d06edda1d6c40d1739692d2fbc0f
           path: sync
           persist-credentials: false
       - name: The droidtop-agent branch this change goes with
@@ -193,6 +193,10 @@ jobs:
       # droidtop-agent's stream crate links windowcast's host, which links libpam (as droidtop-agent's own CI installs).
       - name: Install libpam for the stream test
         run: sudo apt-get update && sudo apt-get install -y libpam0g-dev
+      # Droidtop Agent calls libonii-sync (mytop-project/tracker#1041): its own script builds the library at the
+      # mytop-sync commit the Agent pins, with libonii-net beside it.
+      - name: Stage libonii-sync for droidtop-agent
+        run: agent/scripts/stage-sync-lib.sh
       - name: Build and test droidtop-agent against this commit
         run: SYNC_DIR="$GITHUB_WORKSPACE/sync" lib/scripts/with-this-library.sh agent test --workspace --no-fail-fast
 
